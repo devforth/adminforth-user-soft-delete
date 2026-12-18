@@ -119,7 +119,7 @@ export default class UserSoftDelete extends AdminForthPlugin {
     server.endpoint({
       method: 'POST',
       path: `/plugin/${this.pluginInstanceId}/deactivateUser`,
-      agent: { requiresHumanApproval: true },
+      agent: { requiresHumanApproval: true, idempotent: true, callsExternalServices: false },
       request_schema: deactivateUserBodySchema,
       handler: async ({ adminUser, body }) => {
         const primaryKeyName = this.resourceConfig.columns.find((col) => col.primaryKey).name;
