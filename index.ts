@@ -19,7 +19,7 @@ export default class UserSoftDelete extends AdminForthPlugin {
 
   async modifyResourceConfig(adminforth: IAdminForth, resourceConfig: AdminForthResource) {
     super.modifyResourceConfig(adminforth, resourceConfig);
-    if (this.options.canDeactivate) {
+    if (this.options.canDeactivate != null) {
       this.allowDisableFunc = this.options.canDeactivate;
     } else if (resourceConfig.options.allowedActions.delete && typeof resourceConfig.options.allowedActions.delete === 'function') {
       // a permission callback takes the whole check context, not just the user
@@ -125,7 +125,7 @@ export default class UserSoftDelete extends AdminForthPlugin {
         const primaryKeyName = this.resourceConfig.columns.find((col) => col.primaryKey).name;
         console.log(`UserSoftDelete: deactivateUser endpoint called by ${adminUser.dbUser[primaryKeyName]}`);
         const { record } = body as z.infer<typeof deactivateUserBodySchema>;
-        const id = record[primaryKeyName] as string | number;
+        const id = ((record[primaryKeyName] as any)?.pk ?? record[primaryKeyName]) as string | number;
         if (id === undefined || id === null) {
           return { ok: false, error: "No record id provided" };
         }
