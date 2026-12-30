@@ -27,7 +27,7 @@ export default class UserSoftDelete extends AdminForthPlugin {
       this.allowDisableFunc = async (adminUser: AdminUser) => await deleteAllowed({
         adminUser, resource: resourceConfig, meta: {}, source: ActionCheckSource.DeleteRequest, adminforth,
       }) === true;
-    } else if (resourceConfig.options.allowedActions.delete && typeof resourceConfig.options.allowedActions.delete === 'boolean') {
+    } else if (typeof resourceConfig.options.allowedActions.delete === 'boolean') {
       // the value is kept here, the option itself is turned off right below
       const deleteAllowed = resourceConfig.options.allowedActions.delete;
       this.allowDisableFunc = async () => deleteAllowed;
