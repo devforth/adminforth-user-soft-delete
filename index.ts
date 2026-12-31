@@ -35,7 +35,7 @@ export default class UserSoftDelete extends AdminForthPlugin {
       this.allowDisableFunc = async () => true;
     }
     
-    resourceConfig.options.allowedActions.delete = false;
+    resourceConfig.options.allowedActions = { ...resourceConfig.options.allowedActions, delete: false };
 
     const beforeLoginConfirmation = this.adminforth.config.auth.beforeLoginConfirmation;
     const beforeLoginConfirmationArray = Array.isArray(beforeLoginConfirmation) ? beforeLoginConfirmation : [beforeLoginConfirmation];
