@@ -1,5 +1,5 @@
 import { AdminForthPlugin, AdminForthDataTypes, AdminForthResourcePages, Filters, ActionCheckSource } from "adminforth";
-import type { IAdminForth, IHttpServer, AdminForthResourceColumn, AdminForthResource, AdminUser, AdminForthComponentDeclaration } from "adminforth";
+import type { IAdminForth, IHttpServer, AdminForthResourceColumn, AdminForthResource, AdminUser, AdminForthComponentDeclaration, AdminForthPageInjectionDeclaration } from "adminforth";
 import type { PluginOptions } from './types.js';
 import { error } from "console";
 import { z } from "zod";
@@ -81,8 +81,18 @@ export default class UserSoftDelete extends AdminForthPlugin {
     if ( !resourceConfig.options.pageInjections.list.customActionIcons ) {
       resourceConfig.options.pageInjections.list.customActionIcons = [];
     }
-    (resourceConfig.options.pageInjections.list.customActionIcons as AdminForthComponentDeclaration[]).push(
-      { file: this.componentPath('DisableButton.vue'), meta: { pluginInstanceId: this.pluginInstanceId, field: this.options.activeFieldName } }
+    (resourceConfig.options.pageInjections.list.customActionIcons as AdminForthPageInjectionDeclaration[]).push(
+      {
+        file: this.componentPath('DisableButton.vue'),
+        meta: { pluginInstanceId: this.pluginInstanceId, field: this.options.activeFieldName },
+        isVisible: async ({ adminUser }) => {
+          try {
+            return typeof this.allowDisableFunc === 'function' && await this.allowDisableFunc(adminUser) !== false;
+          } catch {
+            return true; // a check that throws must not break the list, the click shows its error
+          }
+        },
+      }
     );
 
     if ( !resourceConfig.options.pageInjections.list.afterBreadcrumbs ) {

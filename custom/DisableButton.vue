@@ -40,24 +40,21 @@ async function onClick() {
 }
 
 async function deactivateUser() {
-    try {
-        const res = await callAdminForthApi({
-            path: `/plugin/${props.meta.pluginInstanceId}/deactivateUser`,
-            method: 'POST',
-            body: {
-                record: props.record,
-            },
-        });
-        if (!res || res.ok === false || res.error) {
-            if ( res.error ) {
-                throw new Error(res.error)
-            }
-            throw new Error("")
-        }
-        props.updateRecords();
-    } catch (e) {
-        adminforth.alert({message: t(`Error deactivating user. ${e}`), variant: "danger"});
+    const res = await callAdminForthApi({
+        path: `/plugin/${props.meta.pluginInstanceId}/deactivateUser`,
+        method: 'POST',
+        body: {
+            record: props.record,
+        },
+    });
+    if (!res) {
+        return;
     }
+    if (res.ok === false || res.error) {
+        adminforth.alert({message: res.error || t('Error deactivating user.'), variant: "danger"});
+        return;
+    }
+    props.updateRecords();
 }
 
 const props = defineProps<{
